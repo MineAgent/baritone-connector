@@ -12,8 +12,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * Runs Baritone commands through Baritone's API.
@@ -32,7 +32,7 @@ import java.util.logging.Logger;
  * output still goes to the chat bar; read it with AdvancedInfoFetcher's {@code GET /aif/msg}.</p>
  */
 public final class BaritoneExecutor implements BaritoneCommandExecutor {
-	private static final Logger LOG = Logger.getLogger("mgbaritoneconnector");
+	private static final Logger LOG = LogManager.getLogger("mgbaritoneconnector");
 
 	/** How long the HTTP thread waits for the client thread to run the command. */
 	private static final long EXECUTE_TIMEOUT_MS = 10_000L;
@@ -61,7 +61,7 @@ public final class BaritoneExecutor implements BaritoneCommandExecutor {
 					}
 				});
 			} catch (RuntimeException e) {
-				LOG.log(Level.FINE, "could not queue the Baritone command (game shutting down?)", e);
+				LOG.debug("could not queue the Baritone command (game shutting down?)", e);
 				return "Minecraft client is not accepting input: " + e;
 			}
 
@@ -101,7 +101,7 @@ public final class BaritoneExecutor implements BaritoneCommandExecutor {
 			boolean handled = commandManager.execute(command);
 			return handled ? null : "unknown Baritone command: " + command;
 		} catch (RuntimeException | LinkageError e) {
-			LOG.log(Level.WARNING, "Baritone API call failed: " + command, e);
+			LOG.warn("Baritone API call failed: " + command, e);
 			return "the Baritone API call failed: " + e;
 		}
 	}

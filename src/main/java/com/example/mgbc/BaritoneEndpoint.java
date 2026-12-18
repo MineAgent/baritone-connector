@@ -13,8 +13,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * MGBaritoneConnector's endpoint, mounted under the shared server's {@code /bt} prefix.
@@ -36,7 +36,7 @@ public final class BaritoneEndpoint implements PathHandler {
 			new HttpdProvider.Endpoint("GET", "/bt/", "使用说明"),
 			new HttpdProvider.Endpoint("POST", "/bt/", "执行一条 Baritone 命令 (text/plain, UTF-8)"));
 
-	private static final Logger LOG = Logger.getLogger("mgbaritoneconnector");
+	private static final Logger LOG = LogManager.getLogger("mgbaritoneconnector");
 	private static final int MAX_BODY_BYTES = 16 * 1024;
 
 	private final BaritoneCommandExecutor executor;
@@ -72,7 +72,7 @@ public final class BaritoneEndpoint implements PathHandler {
 			respond(exchange, 413, "text/plain; charset=utf-8",
 					"request body too large (max " + MAX_BODY_BYTES + " bytes)\n");
 		} catch (Exception e) {
-			LOG.log(Level.WARNING, "request failed", e);
+			LOG.warn("request failed", e);
 			respond(exchange, 500, "text/plain; charset=utf-8", "internal error: " + e + "\n");
 		}
 		// the provider closes the exchange

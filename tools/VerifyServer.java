@@ -70,12 +70,13 @@ public final class VerifyServer {
 		Response manual = request("GET", "/bt/", null);
 		check("GET /bt/: 200", manual.status == 200, detail(manual));
 		check("GET /bt/: manual title", manual.body.contains("MGBaritoneConnector"), detail(manual));
-		check("GET /bt/: targets Minecraft 26.3", manual.body.contains("Minecraft 26.3"), detail(manual));
+		check("GET /bt/: targets Minecraft 26.2 / 26.3",
+				manual.body.contains("Minecraft 26.2 / 26.3"), detail(manual));
 		check("GET /bt/: no other Minecraft 26.x",
 				manual.body.lines().filter(line -> line.contains("Minecraft 26."))
-						.allMatch(line -> line.contains("Minecraft 26.3")),
+						.allMatch(line -> line.contains("Minecraft 26.2 / 26.3")),
 				detail(manual));
-		check("GET /bt/: Baritone 1.20.0", manual.body.contains("Baritone 1.20.0"), detail(manual));
+		check("GET /bt/: Baritone 1.19.0+", manual.body.contains("Baritone 1.19.0+"), detail(manual));
 		check("GET /bt/: documents POST", manual.body.contains("POST /bt/"), detail(manual));
 
 		Response head = request("HEAD", "/bt/", null);
